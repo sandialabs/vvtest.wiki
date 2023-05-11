@@ -21,6 +21,7 @@ The inline documentation is obtained with __vvtest --help__ and can be used as a
 * [link and copy](Link-and-copy-source-files): Soft link or copy working files into the test execution directory
 * [testname](The-testname-directive): Set the name of the test or define multiple test names in the same file
 * [enable](Enabling-and-disabling-tests): Enable or disable a test based on platforms and options
+* [skipif](Skipping-tests): Skip tests based on evaluation of a python expression
 * [keywords](Test-keywords): Arbitrary keyword strings and implicit keywords
 * [parameterize](The-parameterize-directive): Create multiple test instances with different parameter names and values
 * [analyze](The-analyze-directive): Define an analysis test for a parameterized test
@@ -70,6 +71,7 @@ The inline documentation is obtained with __vvtest --help__ and can be used as a
 * [General test dependencies](General-test-dependencies)
 * [Integration with Jenkins using JUnit](Integration-with-Jenkins-using-JUnit)
 * [Integration with Kitware CDash](Integration-with-Kitware-CDash)
+* [Writing test results to JSON files](Writing-test-results-to-JSON-files)
 * [Test baseline mechanism](baselining)
 * [Inserting header directives from another file](Inserting-directives-from-another-file)
 * batch mode

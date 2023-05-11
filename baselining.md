@@ -6,56 +6,71 @@ This happens frequent enough that __vvtest__ has a mechanism to facilitate re-ba
 
 ## Simple baseline file copy
 
-Consider the following "rebase.py.vvt" file:
+Consider the following `rebase.vvt` file:
 ```python
-#!/usr/bin/env python
 #VVT: link : baseline.txt
 #VVT: baseline : output.txt, baseline.txt
 
 import script_util as util
 
-fp = open( 'output.txt', 'w' )
-fp.write( 'Answer = 1.2\n' )
-fp.close()
+with open( 'output.txt', 'wt' ) as fp:
+  fp.write( 'Answer = 1.2\n' )
 
-util.unixdiff( 'output.txt', 'baseline.txt' )
-util.if_diff_exit_diff()
+if util.unixdiff( 'output.txt', 'baseline.txt' ):
+  util.exit_diff()
 ```
 This test produces an "answer" in the form of a file called "output.txt".  It then compares this output to a baseline file, "baseline.txt".
 
-Suppose the answer changes to "1.3" and the baseline file needs to be updated.  This can be accomplished by running the test (which should diff), then running `vvtest -b`.  For example:
+Now suppose the answer changes to "1.3" and the baseline file needs to be updated.  This can be accomplished by running the test (which should diff), then running `vvtest -b`.  For example:
 ```
-s968057% grep Answer rebase.py.vvt
-fp.write( 'Answer = 1.3\n' )
-s968057% vvtest -R
-Running these tests:
+$ touch baseline.txt
+$ vvtest -w
 ...
 ==================================================
-rebase.py            Exit    diff     1s   02/09 11:47:27 TestResults.iDarwin/rebase.py
+diff        0:01 02/18 09:16:59 TestResults.ceelan/rebase
 ==================================================
-Summary: 0 pass, 0 timeout, 1 diff, 0 fail, 0 notrun, 0 notdone
+Summary:
+    completed: 1
+          1 diff
+    total: 1
 
-s968057% vvtest -b
-Baselining these tests:
+$ vvtest -b
 ==================================================
-rebase.py            Exit    diff     1s   02/09 11:47:27 TestResults.iDarwin/rebase.py
+diff        0:01 02/18 09:16:59 TestResults.ceelan/rebase
 ==================================================
-Summary: 0 pass, 0 timeout, 1 diff, 0 fail, 0 notrun, 0 notdone
-baselining rebase.py...done
+Test list:
+    completed: 1
+          1 diff
+    total: 1
+
+baselining rebase...done
 ```
-This copied the "output.txt" file to the test source directory over the top of "baseline.txt".  If the test is run again, it should pass:
+This copied the `output.txt` file in the execution directory over the top of `baseline.txt` in the test source directory.  If the test is run again, it should pass:
 ```
-s968057% vvtest -R
-Running these tests:
+$ vvtest -R
 ==================================================
-rebase.py            Exit    diff     1s   02/09 11:47:27 TestResults.iDarwin/rebase.py
+pass        0:01 02/18 09:20:24 TestResults.ceelan/rebase
 ==================================================
-...
-==================================================
-rebase.py            Exit    pass     1s   02/09 11:47:38 TestResults.iDarwin/rebase.py
-==================================================
-Summary: 1 pass, 0 timeout, 0 diff, 0 fail, 0 notrun, 0 notdone
+Summary:
+    completed: 1
+          1 pass
+    total: 1
 ```
+
+
+## Controlling the tests that get rebaselined
+
+By default, only (and all) tests that previously resulted in a "diff" are rebaselined.
+
+However, filtering can be added to the "vvtest -b" command line.
+For example, "vvtest -b -p np=1" would only rebaseline tests with a "diff" and whose parameter "np" is one.
+The command "vvtest -b -k foobar" would rebaseline tests with a "diff" and whose keywords include "foobar".
+
+To rebaseline tests with a different result than "diff", just include one or more result
+keywords in the -k filter.
+For example, "vvtest -b -k diff/pass/fail" would rebaseline all tests that passed, diff-ed or failed.
+The command "vvtest -b -k fail" would only rebaseline tests that failed.
+
 
 ## Rebaseline syntax
 
@@ -81,13 +96,17 @@ Or in line continuation form:
 #VVT::           testfile2.txt, baseline2.txt
 ```
 
-A different way to do rebaselining is with a script.  A script can be called that will be executed when __vvtest -b__ is run, which will manually perform the file copying.  The syntax is
+A different way to do rebaselining is with a script.  A script can be called that will be executed when __vvtest -b__ is run, which must perform the file copying.  The syntax is
 ```python
-#VVT: baseline (file) : some_script.py
+#VVT: baseline : some_script.py
 ```
 
-The test script itself ("rebase.py.vvt" in the first example on this page) can be used to do the rebaselining as well.  Specify the command argument to be sent into the test script:
+Instead of a separate script, the test script itself (e.g., the "rebase.vvt" file in the first example on this page) can be used to do the rebaselining.  Specify the command line argument to be sent into the test script like this:
 ```python
-#VVT: baseline (argument) : --baseline
+#VVT: baseline : --baseline
 ```
-The option name specified here is arbitrary.
+In this case, the test file will be run with command line option `--baseline`. The option name specified here is arbitrary, but must start with a hyphen. In fact, __vvtest__ distinguishes between the rebaseline methods as follows:
+
+1. If the value has one or more commas in it, then the file copy method is performed
+2. If the value starts with a hyphen, then a command line option to the `*.vvt` file is assumed
+3. Else an external script is assumed

@@ -5,7 +5,7 @@ However, for machines with GPUs or cluster machines using a batch system, __vvte
 
 The platform attributes are
 
-* **platname**: the platform name
+* **plat**: the platform name
 * **numcores**: number of cores on which to run concurrently (only applies to workstation mode)
 * **numdevices**: number of devices on which to run concurrently (workstation mode)
 * **maxcores**: maximum number of cores allowed for any single test
@@ -20,7 +20,7 @@ The platform attributes are
 * **maxqtime**: maximum seconds allowed for each batch job submission
 * **submit_flags**: arbitrary command line options passed through to the batch submit command
 
-At this time, __platname__, __numcores__ and __numdevices__ must be given on the __vvtest__ command line (using `--platname`, `-n` and `--devices` options). The rest can be given on the command line, specified by environment variables, or specified in the `idplatform.py` plugin file.
+At this time, __plat__, __numcores__ and __numdevices__ must be given on the __vvtest__ command line (using `--plat`, `-n` and `--devices` options). The rest can be given on the command line, specified by environment variables, or specified in the `idplatform.py` plugin file.
 
 
 ### Specifying platform attributes on the command line
@@ -29,18 +29,18 @@ Here are the platform attributes that can be given directly to the __vvtest__ co
 
 | direct option | |
 | ------ | ------ |
-| `--platname NAME` | sets the platform name, __platname__ |
+| `--plat NAME` | sets the platform name, __plat__ |
 | `-n NUMCORES` | sets __numcores__ |
 | `-N MAXCORES` | set __maxcores__ |
 | `--devices NUMDEVICES` | sets __numdevices__ |
 | `--max-devices MAXDEVICES` | sets __maxdevices__ |
 
-All platform attributes except __platname__, __numcores__ and __numdevices__ can be specified using the option `--platopt NAME=VALUE`. Examples,
+All platform attributes except __plat__, __numcores__ and __numdevices__ can be specified using the option `--platopt NAME=VALUE`. Examples,
 
 | example | |
 | ------ | ------ |
 | `--platopt batchsys=slurm` | sets __batchsys__ to "slurm" |
-| `--platopt batchsys=slurm,cores_per_node=36` | sets __batchsys__ to "slurm" and __cores_per_node__ to 36 |
+| `--platopt batchsys=slurm --platopt cores_per_node=36` | sets __batchsys__ to "slurm" and __cores_per_node__ to 36 |
 | `--platopt "submit_flags=-V --licenses=gpf1"` | sets the __submit_flags__ to "-V --licenses=gpfs1" |
 
 Multiple `--platopt` options are allowed and the values are accumulated.
