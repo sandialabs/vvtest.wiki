@@ -92,7 +92,7 @@ Some example expressions
 | expression | notes |
 | ------ | ------ |
 | (platforms=Linux or Darwin) |  |
-| (platforms="Linux or Darwin" | quotes are generally optional |
+| (platforms="Linux or Darwin") | quotes are generally optional |
 | (platforms=Linux, options=not debug) | attributes are separated by commas |
 | (testname=foobar) |  |
 | (parameters="np>4") | applies to tests that define parameter np and it is greater than 4 |

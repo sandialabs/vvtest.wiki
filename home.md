@@ -53,6 +53,7 @@ The inline documentation is obtained with __vvtest --help__ and can be used as a
 * [Specifying test timeouts](testtimes)
 * [Encoding Test Results in Return Code](Encoding-Test-Results-in-Return-Code)
 * [Testing with devices](Testing-with-devices), such as GPUs
+* [Saving and Using Test Runtimes](Saving-and-Using-Test-Runtimes), for runtime filtering and batch performance
 * the special "long" keyword
 * Directory locking and the __--force__ option
 

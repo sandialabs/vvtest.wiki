@@ -115,7 +115,7 @@ print ( dumps( [ {'np':1, 'dt':0.1, 'N':10}, {'np':4, 'dt':0.05, 'N':20} ] ) )
 If the script is executable, it will execute it. Otherwise it is assumed to be Python and the current interpreter executable is used to run the script. Note that the script name can be the test file itself and command line arguments used to branch to a function for printing the parameters.
 
 Some constraints:
-1. Only the `json.dumps()` output should be written to "stdout"
+1. Only the `json.dumps()` output should be written to "stdout" - it must fit on a single line (no pretty printing!)
 1. The format is reconstructable using Python `json.loads()`
 1. The format is a list of dictionaries
 1. Each dictionary must be the same size and have the same keys (the parameter names)
@@ -144,7 +144,7 @@ This will define a single test dependency for each test specified in the first l
 
 Actually, each dependency list entry can be one of
 
-1. A dictionary mapping a test name to a dictionary with the parameter names and values
+1. A dictionary mapping test names to a dictionary of the parameter names and values
 2. None (a JSON null), which means do not add a dependency
 3. A string containing a shell-style glob pattern
 
@@ -153,3 +153,14 @@ Example generator script output with a dependency line:
 [{"A": 1, "B": "b1"}, {"A": 2, "B": "b2"}, {"A": 3, "B": "b3"}]
 [null, {"C": {"A": 2, "B": "b2"}}, "dep.A=*"]
 ```
+The second entry in this example means the current test with parameters A=2 & B='b2' depends
+on test "C" with parameters A=2 & B='b2'.
+
+Currently, multiple dependencies for a test can be given as long as they have different test
+names. A multiple dependency example is
+```
+{"C": {"A": 2}, "D": {"A": 2}}
+```
+which means the test depends on two tests:
+1. test name "C" with param A=2
+2. test name "D" with param A=2
